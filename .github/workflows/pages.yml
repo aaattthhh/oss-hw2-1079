@@ -1,0 +1,29 @@
+name: Test and Deploy Pages
+on:
+  push:
+    branches: [ main ]
+  workflow_dispath:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+job:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: action/checkout@v7
+      - run: python3 -m unittest -v
+  depoly:
+    needs: test
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: action/checkout@v7
+      - uses: action/configure-pages@v6
+      - uses: action/upload-pages-artifact@v5
+        with:
+          path:site
+      - id: deployment
+        uses: action/deploy-pages@v5
